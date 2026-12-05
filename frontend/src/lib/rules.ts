@@ -54,6 +54,21 @@ export function horseNumberColor(horse: number): string {
   return SADDLE_CLOTHS[horse]?.number ?? '#111111';
 }
 
+/** Coat and mane/leg colours for the top-down horse tokens: a mix of real coat colours. */
+const COATS: ReadonlyArray<{ coat: string; mane: string }> = [
+  { coat: '#7b4a2b', mane: '#2a1a10' }, // bay
+  { coat: '#a35a2c', mane: '#4a2410' }, // chestnut
+  { coat: '#c99a55', mane: '#f1e3c2' }, // palomino
+  { coat: '#2a1d16', mane: '#0d0806' }, // black
+  { coat: '#a8a29a', mane: '#5f5a54' }, // grey
+  { coat: '#5a3520', mane: '#1c0f07' }, // dark bay
+];
+
+/** The horse's coat (body) and mane (mane, tail and legs) colours. */
+export function horseCoat(horse: number): { coat: string; mane: string } {
+  return COATS[(horse - 2 + COATS.length) % COATS.length];
+}
+
 /** 1–4 if the horse is scratched (its penalty), otherwise null. */
 export function scratchPenalty(scratches: readonly number[], horse: number): number | null {
   const i = scratches.indexOf(horse);

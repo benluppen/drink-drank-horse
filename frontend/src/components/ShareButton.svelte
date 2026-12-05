@@ -38,7 +38,7 @@
       try {
         await navigator.share({
           title: 'Drink Drank Horse',
-          text: `Join my Drink Drank Horse game — room ${code} 🐎🍺`,
+          text: `Join my Drink Drank Horse game — room ${code}`,
           url,
         });
         return;

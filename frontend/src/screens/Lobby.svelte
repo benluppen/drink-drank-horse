@@ -74,7 +74,7 @@
         disabled={!canStart || game.busy === 'start'}
         onclick={() => game.startGame()}
       >
-        {#if game.busy === 'start'}<span class="spinner"></span> Dealing…{:else}Start the race 🏁{/if}
+        {#if game.busy === 'start'}<span class="spinner"></span> Dealing…{:else}Start the race{/if}
       </button>
       <p class="mt-2 text-center text-xs text-ink-400">
         {canStart ? `${count} players ready · late arrivals can join mid-game` : 'Need at least 2 players'}

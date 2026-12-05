@@ -25,13 +25,22 @@ import { config } from './runtime';
 import { clearSession, loadSession, saveName, saveSession, touchSession } from './session';
 import { toasts } from './toasts.svelte';
 
+/** "1 sip", "3 sips". */
+const sipsText = (n: number) => `${n} ${n === 1 ? 'sip' : 'sips'}`;
+
 export type Screen = 'boot' | 'home' | 'lobby' | 'game' | 'results';
 export type Busy = null | 'create' | 'join' | 'resume' | 'start' | 'roll' | 'rematch';
 
 const BUSY_TIMEOUT_MS = 10_000;
 const ROLL_TIMEOUT_MS = 6_000;
 /** Errors that mean "that action was refused", not "your session is gone". */
-const ACTION_ERRORS = new Set(['not_your_turn', 'not_host', 'bad_phase', 'not_enough_players', 'rate_limited']);
+const ACTION_ERRORS = new Set([
+  'not_your_turn',
+  'not_host',
+  'bad_phase',
+  'not_enough_players',
+  'rate_limited',
+]);
 
 class GameStore {
   readonly transportKind = config.transport;
@@ -251,7 +260,11 @@ class GameStore {
       this.#setBusy(null);
     }
     // New game (rematch) or back in the lobby: wipe the previous game's dice.
-    if (prevRoom && room.phase !== prevRoom.phase && (room.phase === 'lobby' || prevRoom.phase === 'finished')) {
+    if (
+      prevRoom &&
+      room.phase !== prevRoom.phase &&
+      (room.phase === 'lobby' || prevRoom.phase === 'finished')
+    ) {
       this.lastRoll = null;
       this.caption = '';
     }
@@ -291,25 +304,29 @@ class GameStore {
         break;
       case 'scratched':
         this.caption += ` · ${e.horse} scratched`;
-        toasts.push(`Horse ${e.horse} scratched — ${e.penalty} 🍺 per card`, 'warn');
+        toasts.push(`Horse ${e.horse} scratched — ${sipsText(e.penalty)} per card`, 'warn');
         break;
       case 'moved':
         this.lastMoved = { horse: e.horse, seq: ++this.#seq };
         this.caption += ` · ${e.horse} moves`;
         break;
       case 'penalty':
-        if (e.player_id && e.player_id === this.lastRoll?.playerId && e.reason !== 'scratched_cards') {
+        if (
+          e.player_id &&
+          e.player_id === this.lastRoll?.playerId &&
+          e.reason !== 'scratched_cards'
+        ) {
           this.caption += ` · ${e.player_id === this.youId ? 'you drink' : 'drinks'} ${e.sips}`;
         }
         this.#queuePenalty(e.player_id, e.sips);
         break;
       case 'won':
         this.caption = `Horse ${e.horse} wins!`;
-        toasts.push(`🏆 Horse ${e.horse} wins!`, 'good', 4000);
+        toasts.push(`Horse ${e.horse} wins!`, 'good', 4000);
         break;
       case 'payout': {
         const mine = e.shares.find((s) => s.player_id === this.youId);
-        if (mine && mine.sips > 0) toasts.push(`You hand out ${mine.sips} sips 😈`, 'good', 5000);
+        if (mine && mine.sips > 0) toasts.push(`You hand out ${sipsText(mine.sips)}`, 'good', 5000);
         break;
       }
       case 'player_joined':
@@ -319,7 +336,8 @@ class GameStore {
         }
         break;
       case 'player_left':
-        if (e.player_id !== this.youId) toasts.push(`${e.name ?? this.nameOf(e.player_id)} left`, 'info');
+        if (e.player_id !== this.youId)
+          toasts.push(`${e.name ?? this.nameOf(e.player_id)} left`, 'info');
         break;
       case 'turn_skipped':
         this.#turnEpoch++;
@@ -338,7 +356,7 @@ class GameStore {
   #queuePenalty(id: string | null, sips: number): void {
     if (sips <= 0) return;
     if (id && id === this.youId) {
-      toasts.push(`You drink ${sips} 🍺`, 'you', 4000);
+      toasts.push(`You drink ${sipsText(sips)}`, 'you', 4000);
       this.#buzz(DRINK_BUZZ);
       return;
     }
@@ -350,9 +368,13 @@ class GameStore {
       this.#penaltyBatch = [];
       this.#penaltyTimer = null;
       if (batch.length === 1) {
-        toasts.push(`${this.nameOf(batch[0].id)} drinks ${batch[0].sips} 🍺`, 'drink');
+        toasts.push(`${this.nameOf(batch[0].id)} drinks ${sipsText(batch[0].sips)}`, 'drink');
       } else if (batch.length > 1) {
-        toasts.push(`🍺 ${batch.map((b) => `${this.nameOf(b.id)} ${b.sips}`).join(' · ')}`, 'drink', 4200);
+        toasts.push(
+          `Drinks: ${batch.map((b) => `${this.nameOf(b.id)} ${b.sips}`).join(' · ')}`,
+          'drink',
+          4200,
+        );
       }
     }, 80);
   }

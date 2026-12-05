@@ -22,7 +22,7 @@
 </script>
 
 <div
-  class="inline-flex rounded-3xl bg-white p-3.5 shadow-[0_20px_50px_-20px_rgb(255_190_61/0.45)] {className}"
+  class="inline-flex rounded-3xl bg-white p-3.5 {className}"
 >
   {#if qr}
     <svg

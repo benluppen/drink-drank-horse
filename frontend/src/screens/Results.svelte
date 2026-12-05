@@ -32,7 +32,7 @@
       <div class="relative mx-auto size-32" in:scale={{ start: 0.4, duration: 600, easing: backOut }}>
         <div
           class="absolute inset-0 rounded-full"
-          style="background: repeating-conic-gradient(var(--color-beer-300) 0 10deg, var(--color-beer-500) 10deg 20deg); box-shadow: 0 20px 60px -10px var(--color-beer-400)"
+          style="background: repeating-conic-gradient(var(--color-beer-300) 0 10deg, var(--color-beer-500) 10deg 20deg)"
         ></div>
         <div
           class="cloth absolute inset-3 rounded-full! text-5xl"
@@ -57,7 +57,7 @@
 
   {#if myShare > 0}
     <div
-      class="mb-4 rounded-3xl bg-gradient-to-br from-mint-400 to-mint-300 p-5 text-center text-ink-950"
+      class="mb-4 rounded-3xl bg-mint-400 p-5 text-center text-ink-950"
       in:scale={{ start: 0.9, delay: 400 }}
     >
       <div class="font-display text-3xl font-extrabold">You hand out {myShare} 🍺</div>
@@ -93,7 +93,7 @@
           <span class="w-24 truncate text-sm font-semibold">{p.id === game.youId ? 'You' : p.name}</span>
           <span class="relative h-2.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
             <span
-              class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-beer-500 to-beer-300 transition-[width] duration-700"
+              class="absolute inset-y-0 left-0 rounded-full bg-beer-400 transition-[width] duration-700"
               style="width:{(p.sips_drunk / maxDrunk) * 100}%"
             ></span>
           </span>
@@ -105,7 +105,7 @@
 </main>
 
 <div
-  class="safe-x safe-bottom fixed inset-x-0 bottom-0 bg-gradient-to-t from-ink-950 via-ink-950/95 to-transparent pt-10"
+  class="safe-x safe-bottom fixed inset-x-0 bottom-0 border-t border-white/10 bg-ink-950 pt-4"
 >
   <div class="mx-auto max-w-md">
     {#if game.isHost}

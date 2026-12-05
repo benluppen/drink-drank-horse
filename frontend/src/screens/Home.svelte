@@ -36,7 +36,7 @@
     <!-- Racecourse sign: a brass-rimmed horseshoe crest over the meeting name. -->
     <div
       class="mx-auto grid size-24 place-items-center rounded-full text-5xl"
-      style="background: radial-gradient(circle at 50% 35%, #1d5a32, var(--color-ink-900)); box-shadow: inset 0 0 0 3px var(--color-beer-400), inset 0 0 0 6px var(--color-ink-900), inset 0 0 0 7px rgb(220 181 87 / 0.5), 0 20px 50px -15px rgb(220 181 87 / 0.45)"
+      style="background: #1d5a32; box-shadow: inset 0 0 0 3px var(--color-beer-400)"
       aria-hidden="true"
     >
       <span style="animation: float 5s ease-in-out infinite">🏇</span>

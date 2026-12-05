@@ -64,7 +64,7 @@
 </main>
 
 <div
-  class="safe-x safe-bottom fixed inset-x-0 bottom-0 bg-gradient-to-t from-ink-950 via-ink-950/95 to-transparent pt-10"
+  class="safe-x safe-bottom fixed inset-x-0 bottom-0 border-t border-white/10 bg-ink-950 pt-4"
 >
   <div class="mx-auto max-w-md">
     {#if game.isHost}

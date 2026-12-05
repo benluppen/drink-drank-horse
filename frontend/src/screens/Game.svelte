@@ -146,14 +146,14 @@
     {#if game.isMyTurn}
       <button
         type="button"
-        class="btn btn-primary roll h-16 flex-1 text-xl"
+        class="btn btn-primary h-16 flex-1 text-xl"
         disabled={rolling}
         onclick={() => game.roll()}
       >
         {#if rolling}<span class="spinner"></span> Rolling…{:else}Roll the dice 🎲{/if}
       </button>
     {:else}
-      <div class="flex h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl bg-white/[0.05] px-4" aria-live="polite">
+      <div class="flex h-16 min-w-0 flex-1 items-center gap-3 rounded-xl bg-white/[0.05] px-4" aria-live="polite">
         {#if current}
           <Avatar name={current.name} seat={current.seat} size={32} />
           <span class="truncate text-ink-300"><b class="text-ink-100">{current.name}</b> is rolling…</span>
@@ -197,18 +197,10 @@
 <style>
   .tote {
     background: #0a0a08;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.08),
-      inset 0 2px 8px rgb(0 0 0 / 0.8);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
   }
   .tote-digits {
     font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     color: #ffb13b;
-    text-shadow:
-      0 0 6px rgb(255 160 40 / 0.75),
-      0 0 14px rgb(255 120 20 / 0.35);
-  }
-  .roll:not(:disabled) {
-    animation: glow-pulse 1.6s ease-in-out infinite;
   }
 </style>

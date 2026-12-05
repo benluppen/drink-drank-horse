@@ -56,5 +56,3 @@ Coming soon.
 - [ ] PWA polish and deploy
 
 ---
-
-Hi kaitlin :) · goodaye ben :)

@@ -48,6 +48,53 @@ describe('decodeServerMessages', () => {
     expect(msg.room.players.find((p) => p.id === 'p1')?.hand).toEqual([2, 3]);
   });
 
+  it('handles the FastAPI backend snapshot shape without clobbering player fields', () => {
+    // Exactly what backend/app/schemas.py sends: `you` is {player_id, hand},
+    // players carry hand_size, and the turn is identified by player id.
+    const backendSnapshot = {
+      type: 'snapshot',
+      server_time: 1764878400.5,
+      room: {
+        code: 'WXYZ',
+        phase: 'scratch',
+        players: [
+          { id: 'h1', name: 'Kaitlin', seat: 0, is_host: true, connected: true, hand_size: 22, sips_drunk: 3, sips_to_give: 0 },
+          { id: 'g1', name: 'Ben', seat: 1, is_host: false, connected: true, hand_size: 22, sips_drunk: 1, sips_to_give: 0 },
+        ],
+        game: {
+          scratches: [7],
+          positions: { '2': 0, '7': 0 },
+          pot: 4,
+          turn_player_id: 'g1',
+          turn_number: 2,
+          turn_deadline: 1764878460.5,
+          last_roll: [3, 4],
+          winner: null,
+        },
+        rules: { track_lengths: {}, scratch_penalties: [1, 2, 3, 4], turn_timeout_seconds: 60, min_players: 2, max_players: 12 },
+      },
+      you: { player_id: 'h1', hand: [2, 5, 5] },
+    };
+    const [msg] = decodeServerMessages(backendSnapshot);
+    if (msg.type !== 'snapshot') throw new Error('expected snapshot');
+    const me = msg.room.players.find((p) => p.id === 'h1');
+    expect(msg.you_id).toBe('h1');
+    expect(me).toMatchObject({ name: 'Kaitlin', seat: 0, is_host: true, sips_drunk: 3, hand: [2, 5, 5], hand_count: 3 });
+    expect(msg.room.players.find((p) => p.id === 'g1')?.hand_count).toBe(22);
+    expect(msg.room.game?.turn_seat).toBe(1);
+    expect(msg.room.game?.turn_deadline).toBe(1764878460500);
+  });
+
+  it('decodes backend per-player payout events and scratch penalty reasons', () => {
+    const [payout] = decodeServerMessages({ type: 'event', event: { kind: 'payout', player_id: 'h1', cards: 2, sips: 4 } });
+    expect(payout).toMatchObject({ event: { kind: 'payout', shares: [{ player_id: 'h1', sips: 4 }] } });
+    const [penalty] = decodeServerMessages({
+      type: 'event',
+      event: { kind: 'penalty', player_id: 'h1', horse: 7, sips: 2, reason: 'scratched' },
+    });
+    expect(penalty).toMatchObject({ event: { kind: 'penalty', reason: 'scratched_cards' } });
+  });
+
   it('accepts events flat or nested, and batches', () => {
     const flat = decodeServerMessages({ type: 'event', kind: 'moved', horse: 7, position: 4 });
     const nested = decodeServerMessages({ type: 'event', event: { kind: 'moved', horse: '7', position: '4' } });

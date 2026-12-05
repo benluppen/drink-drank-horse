@@ -1,4 +1,5 @@
 import random
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -157,6 +158,42 @@ def test_turn_timer_skips_idle_player():
         assert event["event"]["player_id"] == joined["player_id"]
         snap, _ = recv_until(host, "snapshot")
         assert snap["room"]["game"]["turn_player_id"] != joined["player_id"]
+
+
+def test_disconnected_player_is_removed_after_grace():
+    hub = Hub(MemoryRoomStore(), rng=random.Random(1), reconnect_grace=0.2)
+    with TestClient(create_app(hub)) as client, client.websocket_connect("/ws") as host:
+        joined, _ = create(host)
+        with client.websocket_connect("/ws") as guest:
+            guest_joined, _ = join(guest, joined["code"])
+        # The guest closed their tab and never came back.
+        event, _ = recv_until(host, "event", kind="player_left")
+        assert event["event"]["player_id"] == guest_joined["player_id"]
+        snap, _ = recv_until(host, "snapshot")
+        assert [p["id"] for p in snap["room"]["players"]] == [joined["player_id"]]
+
+        # Their saved session no longer gets them back in.
+        with client.websocket_connect("/ws") as guest_again:
+            guest_again.send_json({"type": "resume", "token": guest_joined["token"]})
+            assert recv_until(guest_again, "error")[0]["code"] == "invalid_token"
+
+
+def test_resume_within_grace_keeps_the_seat():
+    hub = Hub(MemoryRoomStore(), rng=random.Random(1), reconnect_grace=0.5)
+    with TestClient(create_app(hub)) as client, client.websocket_connect("/ws") as host:
+        joined, _ = create(host)
+        with client.websocket_connect("/ws") as guest:
+            guest_joined, _ = join(guest, joined["code"])
+        recv_until(host, "event", kind="player_connection", connected=False)
+
+        with client.websocket_connect("/ws") as guest_again:
+            guest_again.send_json({"type": "resume", "token": guest_joined["token"]})
+            recv_until(guest_again, "joined")
+            time.sleep(0.8)  # well past the grace period
+            guest_again.send_json({"type": "start_game"})  # not the host: answered with an error
+            assert recv_until(guest_again, "error")[0]["code"] == "not_host"
+            snap = hub._snapshot(hub.store.get(joined["code"]), joined["player_id"])
+            assert guest_joined["player_id"] in [p.id for p in snap.room.players]
 
 
 def test_kick_and_leave(client, hub):

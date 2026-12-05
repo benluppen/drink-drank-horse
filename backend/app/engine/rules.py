@@ -27,6 +27,8 @@ MAX_PLAYERS = 12
 MAX_NAME_LENGTH = 20
 
 TURN_TIMEOUT_SECONDS = 60.0
+# A disconnected player who hasn't reconnected within this long is removed from the room.
+RECONNECT_GRACE_SECONDS = 60.0
 ROOM_IDLE_TTL_SECONDS = 2 * 60 * 60
 
 

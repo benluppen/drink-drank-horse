@@ -10,7 +10,7 @@
 
 {#if groups.length === 0}
   <p class="py-2 text-center text-sm text-ink-400">
-    No cards left — you're just here for the vibes 🍹
+    No cards left — you're just here for the vibes
   </p>
 {:else}
   <ul class="hand no-scrollbar flex gap-1.5 overflow-x-auto py-1" aria-label="Your cards">

@@ -141,7 +141,7 @@
   {/if}
 
   <footer class="mt-auto pt-10 text-center text-xs text-ink-500">
-    Drink responsibly. Water counts as a sip. 💧
+    Drink responsibly. Water counts as a sip.
   </footer>
 </main>
 

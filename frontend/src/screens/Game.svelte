@@ -7,6 +7,7 @@
   import Hand from '../components/Hand.svelte';
   import HowToPlay from '../components/HowToPlay.svelte';
   import Icon from '../components/Icon.svelte';
+  import JoinOverlay from '../components/JoinOverlay.svelte';
   import JoinQR from '../components/JoinQR.svelte';
   import PlayerList from '../components/PlayerList.svelte';
   import ShareButton from '../components/ShareButton.svelte';
@@ -47,6 +48,7 @@
   const captionRest = $derived(game.caption.split(' · ').slice(1).join(' · '));
 
   let showTable = $state(false);
+  let showJoin = $state(false);
   let showRules = $state(false);
   let confirmLeave = $state(false);
 
@@ -63,17 +65,24 @@
 <main class="safe-x safe-top safe-bottom mx-auto flex h-dvh max-w-lg flex-col overflow-hidden">
   <!-- Top bar -->
   <header class="flex items-center gap-2 py-1">
-    <span
-      class="chip {scratching ? 'bg-beer-400/15 text-beer-300' : 'bg-mint-400/15 text-mint-300'}"
-      aria-live="polite"
+    <button
+      type="button"
+      class="-ml-1.5 flex min-h-11 items-center gap-2.5 rounded-xl py-1 pr-3 pl-1.5 active:bg-white/5"
+      onclick={() => (showJoin = true)}
+      aria-label="Show QR code so friends can join with code {room.code}"
     >
-      {#if scratching}
-        Scratching · {g?.scratches.length ?? 0}/4
-      {:else}
-        🏁 Race
-      {/if}
-    </span>
-    <span class="chip font-display tracking-[0.2em]">{room.code}</span>
+      <span class="grid size-8 place-items-center rounded-md bg-rail text-ink-950">
+        <Icon name="qr" size={22} />
+      </span>
+      <span class="flex flex-col items-start leading-tight">
+        <span class="text-[10px] font-bold tracking-[0.08em] text-ink-400 uppercase"
+          >Scan to join</span
+        >
+        <span class="font-display text-xl font-black tracking-[0.18em] text-beer-300"
+          >{room.code}</span
+        >
+      </span>
+    </button>
     <div class="ml-auto flex items-center">
       <button
         type="button"
@@ -179,6 +188,8 @@
     {/if}
   </section>
 </main>
+
+<JoinOverlay bind:open={showJoin} url={inviteUrl(room.code)} code={room.code} />
 
 <Sheet bind:open={showTable} title="Table">
   <PlayerList

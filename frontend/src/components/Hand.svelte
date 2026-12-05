@@ -52,15 +52,10 @@
     background:
       linear-gradient(var(--color-rail), var(--color-rail)) 0 calc(100% - 7px) / 100% 2px no-repeat,
       var(--c);
-    box-shadow:
-      inset 0 0 0 1px rgb(0 0 0 / 0.3),
-      0 0 0 1px rgb(247 245 238 / 0.4),
-      0 6px 12px -6px rgb(0 0 0 / 0.8);
+    box-shadow: 0 0 0 1px rgb(247 245 238 / 0.4);
   }
   .card-chip.winner {
-    box-shadow:
-      0 0 0 2px var(--color-beer-300),
-      0 0 20px 0 var(--color-beer-400);
+    box-shadow: 0 0 0 2px var(--color-beer-300);
   }
   .num {
     margin-top: -6px;

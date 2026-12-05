@@ -83,12 +83,11 @@
     height: 100%;
     container-type: inline-size;
     border-radius: 3px 3px 0 0;
-    /* Turf between white rails, darker toward the start. */
-    background: linear-gradient(to top, #24653a, #2e7a3f);
+    /* Flat turf between white rails. */
+    background: #2a703c;
     box-shadow:
       inset 1.5px 0 0 rgb(247 245 238 / 0.75),
-      inset -1.5px 0 0 rgb(247 245 238 / 0.75),
-      inset 0 -6px 10px -6px rgb(0 0 0 / 0.5);
+      inset -1.5px 0 0 rgb(247 245 238 / 0.75);
     transition:
       opacity 400ms,
       filter 400ms;
@@ -101,14 +100,12 @@
     border-radius: 3px 3px 0 0;
     z-index: 1;
   }
-  /* Hoof-churned turf behind the horse, tinted with its cloth. */
+  /* The ground the horse has covered, tinted with its cloth. */
   .trail {
     position: absolute;
     inset: auto 1.5px 0 1.5px;
     height: calc(var(--frac) * (100% - var(--tok)) + var(--tok) / 2);
-    background:
-      repeating-linear-gradient(to top, rgb(40 25 10 / 0.28) 0 3px, transparent 3px 7px),
-      linear-gradient(to top, transparent, color-mix(in oklab, var(--c) 30%, transparent));
+    background: color-mix(in oklab, var(--c) 22%, transparent);
     transition: height 550ms var(--ease-spring);
   }
   /* One dot per roll still needed, centred where the horse will stand after that roll. */
@@ -122,7 +119,6 @@
     translate: -50% 0;
     border-radius: 999px;
     background: rgb(247 245 238 / 0.85);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
     transition:
       opacity 300ms,
       scale 300ms;
@@ -139,10 +135,7 @@
     height: var(--tok);
     translate: -50% 0;
     font-size: calc(var(--tok) * 0.56);
-    box-shadow:
-      inset 0 0 0 1px rgb(0 0 0 / 0.3),
-      0 0 0 1.5px rgb(247 245 238 / 0.9),
-      0 5px 10px -3px rgb(0 0 0 / 0.7);
+    box-shadow: 0 0 0 1.5px var(--color-rail);
     transition: bottom 550ms var(--ease-spring);
     z-index: 2;
   }
@@ -171,10 +164,7 @@
 
   /* Scratched: the lane is churned dirt with the horse's penalty posted. */
   .scratched {
-    background:
-      radial-gradient(circle at 30% 20%, rgb(0 0 0 / 0.18) 0 1.5px, transparent 2px) 0 0 / 9px 11px,
-      radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.07) 0 1px, transparent 1.5px) 0 0 / 7px 9px,
-      var(--color-dirt);
+    background: var(--color-dirt);
   }
   .scratched .finish {
     opacity: 0.25;
@@ -193,8 +183,7 @@
     font-weight: 900;
     font-size: 0.75rem;
     color: var(--color-ink-950);
-    background: radial-gradient(circle at 35% 30%, var(--color-beer-200), var(--color-beer-500));
-    box-shadow: 0 0 0 1px var(--color-beer-600);
+    background: var(--color-beer-400);
     animation: pop-in 300ms var(--ease-spring);
   }
   .scr {
@@ -211,13 +200,10 @@
   .won {
     box-shadow:
       inset 2px 0 0 var(--color-beer-300),
-      inset -2px 0 0 var(--color-beer-300),
-      0 0 28px -2px var(--color-beer-400);
+      inset -2px 0 0 var(--color-beer-300);
   }
   .won .token {
-    box-shadow:
-      0 0 0 2px var(--color-beer-300),
-      0 0 18px 2px var(--color-beer-400);
+    box-shadow: 0 0 0 2px var(--color-beer-300);
   }
   .lost {
     opacity: 0.4;
@@ -227,11 +213,7 @@
   /* Starting gate: a steel bar with a stall per horse. */
   .gate {
     border-radius: 6px;
-    background: linear-gradient(180deg, #4a5350, #2a302e);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.25),
-      inset 0 -1px 0 rgb(0 0 0 / 0.4),
-      0 4px 10px -4px rgb(0 0 0 / 0.6);
+    background: #3a423f;
   }
   .stall {
     display: grid;
@@ -247,7 +229,7 @@
     max-width: 1.5rem;
     height: 1.375rem;
     font-size: 0.75rem;
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3);
+    box-shadow: none;
   }
   .stall.mine {
     background: rgb(220 181 87 / 0.25);

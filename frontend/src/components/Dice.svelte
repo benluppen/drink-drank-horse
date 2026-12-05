@@ -88,10 +88,7 @@
     padding: 18%;
     gap: 6%;
     border-radius: 24%;
-    background: linear-gradient(160deg, #ffffff, #dfe2f2);
-    box-shadow:
-      inset 0 -3px 0 rgb(0 0 0 / 0.12),
-      0 8px 18px -8px rgb(0 0 0 / 0.7);
+    background: #f7f5ee;
     transition: transform 300ms var(--ease-spring);
   }
   .die.empty {
@@ -108,7 +105,7 @@
     aspect-ratio: 1;
   }
   .pip.on {
-    background: radial-gradient(circle at 40% 35%, #3a3f5c, #0c0e1a);
+    background: #111111;
   }
   @keyframes tumble {
     0% {

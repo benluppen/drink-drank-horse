@@ -21,7 +21,7 @@
   <div class="fixed inset-0 z-40 flex items-end justify-center">
     <button
       type="button"
-      class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+      class="absolute inset-0 bg-black/60"
       aria-label="Close"
       transition:fade={{ duration: 180 }}
       onclick={() => (open = false)}

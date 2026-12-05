@@ -30,11 +30,14 @@
   // The server sends a roll's events before the snapshot with the new board, so while the
   // dice are still tumbling the track keeps showing the board from before the roll.
   let settledSeq = $state<number | null>(null);
+  let rollArea = $state<HTMLElement | null>(null);
   const diceRolling = $derived(game.lastRoll !== null && game.lastRoll.seq !== settledSeq);
   type Board = { positions: Record<number, number>; scratches: number[]; winner: number | null };
   let board = $state<Board | null>(null);
   $effect(() => {
-    const next: Board | null = g ? { positions: g.positions, scratches: g.scratches, winner: g.winner } : null;
+    const next: Board | null = g
+      ? { positions: g.positions, scratches: g.scratches, winner: g.winner }
+      : null;
     if (next && diceRolling && untrack(() => board)) return;
     board = next;
   });
@@ -72,7 +75,12 @@
     </span>
     <span class="chip font-display tracking-[0.2em]">{room.code}</span>
     <div class="ml-auto flex items-center">
-      <button type="button" class="btn-icon" onclick={() => (showRules = true)} aria-label="How to play">
+      <button
+        type="button"
+        class="btn-icon"
+        onclick={() => (showRules = true)}
+        aria-label="How to play"
+      >
         <Icon name="help" />
       </button>
       <button
@@ -113,6 +121,7 @@
       dice={game.lastRoll?.dice ?? g?.last_roll ?? null}
       seq={game.lastRoll?.seq ?? 0}
       size={40}
+      origin={rollArea}
       onsettled={(s) => (settledSeq = s)}
     />
     <div class="min-w-0 flex-1 leading-tight">
@@ -131,7 +140,8 @@
   <!-- Hand -->
   <section class="mt-3">
     <div class="mb-1 flex items-baseline justify-between">
-      <span class="text-[10px] font-bold tracking-[0.16em] text-ink-400 uppercase">Your horses</span>
+      <span class="text-[10px] font-bold tracking-[0.16em] text-ink-400 uppercase">Your horses</span
+      >
       <span class="text-xs text-ink-400">
         {hand.length}
         {hand.length === 1 ? 'card' : 'cards'} · {game.you?.sips_drunk ?? 0} sips drunk
@@ -141,7 +151,7 @@
   </section>
 
   <!-- Turn + Roll -->
-  <section class="mt-3 flex items-center gap-3">
+  <section class="mt-3 flex items-center gap-3" bind:this={rollArea}>
     <TurnTimer deadline={game.turnDeadline} highlight={game.isMyTurn} size={56} />
     {#if game.isMyTurn}
       <button
@@ -150,13 +160,18 @@
         disabled={rolling}
         onclick={() => game.roll()}
       >
-        {#if rolling}<span class="spinner"></span> Rolling…{:else}Roll the dice 🎲{/if}
+        {#if rolling}<span class="spinner"></span> Rolling…{:else}Roll the dice{/if}
       </button>
     {:else}
-      <div class="flex h-16 min-w-0 flex-1 items-center gap-3 rounded-xl bg-white/[0.05] px-4" aria-live="polite">
+      <div
+        class="flex h-16 min-w-0 flex-1 items-center gap-3 rounded-xl bg-white/[0.05] px-4"
+        aria-live="polite"
+      >
         {#if current}
           <Avatar name={current.name} seat={current.seat} size={32} />
-          <span class="truncate text-ink-300"><b class="text-ink-100">{current.name}</b> is rolling…</span>
+          <span class="truncate text-ink-300"
+            ><b class="text-ink-100">{current.name}</b> is rolling…</span
+          >
         {:else}
           <span class="text-ink-400">Waiting…</span>
         {/if}
@@ -179,8 +194,14 @@
     <JoinQR url={inviteUrl(room.code)} size={96} class="p-2! rounded-2xl!" />
     <div class="min-w-0 flex-1">
       <div class="font-semibold">Friends running late?</div>
-      <p class="mt-0.5 text-sm text-ink-400">They can join mid-race with code <b class="text-ink-100">{room.code}</b>.</p>
-      <ShareButton url={inviteUrl(room.code)} code={room.code} class="btn btn-secondary mt-3 min-h-10 w-full text-sm" />
+      <p class="mt-0.5 text-sm text-ink-400">
+        They can join mid-race with code <b class="text-ink-100">{room.code}</b>.
+      </p>
+      <ShareButton
+        url={inviteUrl(room.code)}
+        code={room.code}
+        class="btn btn-secondary mt-3 min-h-10 w-full text-sm"
+      />
     </div>
   </div>
 

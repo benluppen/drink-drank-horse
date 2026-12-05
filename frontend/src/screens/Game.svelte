@@ -1,0 +1,183 @@
+<script lang="ts">
+  import { Tween } from 'svelte/motion';
+  import { cubicOut } from 'svelte/easing';
+  import Avatar from '../components/Avatar.svelte';
+  import Dice from '../components/Dice.svelte';
+  import Hand from '../components/Hand.svelte';
+  import HowToPlay from '../components/HowToPlay.svelte';
+  import Icon from '../components/Icon.svelte';
+  import JoinQR from '../components/JoinQR.svelte';
+  import PlayerList from '../components/PlayerList.svelte';
+  import ShareButton from '../components/ShareButton.svelte';
+  import Sheet from '../components/Sheet.svelte';
+  import Track from '../components/Track.svelte';
+  import TurnTimer from '../components/TurnTimer.svelte';
+  import { inviteUrl } from '../config';
+  import { countCards } from '../lib/rules';
+  import { game } from '../store/game.svelte';
+
+  const room = $derived(game.room!);
+  const g = $derived(room.game);
+  const hand = $derived(game.you?.hand ?? []);
+  const myCounts = $derived(new Map(countCards(hand).map((c) => [c.horse, c.count])));
+  const scratching = $derived(room.phase === 'scratch');
+  const current = $derived(game.currentPlayer);
+  const rolling = $derived(game.busy === 'roll');
+
+  const pot = Tween.of(() => g?.pot ?? 0, { duration: 500, easing: cubicOut });
+
+  // "Ana rolled 7 · 7 moves" → headline + detail
+  const captionHead = $derived(game.caption.split(' · ')[0] ?? '');
+  const captionRest = $derived(game.caption.split(' · ').slice(1).join(' · '));
+
+  let showTable = $state(false);
+  let showRules = $state(false);
+  let confirmLeave = $state(false);
+
+  function leave() {
+    if (!confirmLeave) {
+      confirmLeave = true;
+      setTimeout(() => (confirmLeave = false), 3000);
+      return;
+    }
+    game.leave();
+  }
+</script>
+
+<main class="safe-x safe-top safe-bottom mx-auto flex h-dvh max-w-lg flex-col overflow-hidden">
+  <!-- Top bar -->
+  <header class="flex items-center gap-2 py-1">
+    <span
+      class="chip {scratching ? 'bg-beer-400/15 text-beer-300' : 'bg-mint-400/15 text-mint-300'}"
+      aria-live="polite"
+    >
+      {#if scratching}
+        Scratching · {g?.scratches.length ?? 0}/4
+      {:else}
+        🏁 Race
+      {/if}
+    </span>
+    <span class="chip font-display tracking-[0.2em]">{room.code}</span>
+    <div class="ml-auto flex items-center">
+      <button type="button" class="btn-icon" onclick={() => (showRules = true)} aria-label="How to play">
+        <Icon name="help" />
+      </button>
+      <button
+        type="button"
+        class="btn-icon w-auto gap-1.5 px-2.5"
+        onclick={() => (showTable = true)}
+        aria-label="Players and invite"
+      >
+        <Icon name="users" />
+        <span class="text-sm font-semibold tabular-nums">{room.players.length}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Track -->
+  <section class="min-h-0 flex-1 pt-3 pb-2">
+    {#if g}
+      <Track
+        positions={g.positions}
+        scratches={g.scratches}
+        winner={g.winner}
+        {myCounts}
+        lastMoved={game.lastMoved}
+      />
+    {/if}
+  </section>
+
+  <!-- Pot + last roll -->
+  <section class="card flex items-center gap-3 px-4 py-3">
+    <div class="flex w-14 shrink-0 flex-col items-center">
+      <span class="text-[10px] font-bold tracking-[0.16em] text-ink-400 uppercase">Pot</span>
+      <span class="font-display text-3xl leading-none font-extrabold text-beer-300 tabular-nums">
+        {Math.round(pot.current)}
+      </span>
+    </div>
+    <div class="h-10 w-px bg-white/10"></div>
+    <Dice dice={game.lastRoll?.dice ?? g?.last_roll ?? null} seq={game.lastRoll?.seq ?? 0} size={40} />
+    <div class="min-w-0 flex-1 leading-tight">
+      {#if game.caption}
+        <div class="truncate font-semibold">{captionHead}</div>
+        <div class="truncate text-sm text-ink-400">{captionRest || ' '}</div>
+      {:else}
+        <div class="font-semibold">{scratching ? 'Scratch phase' : 'And they’re off!'}</div>
+        <div class="text-sm text-ink-400">
+          {scratching ? 'First 4 totals rolled get scratched' : 'Each roll moves that horse'}
+        </div>
+      {/if}
+    </div>
+  </section>
+
+  <!-- Hand -->
+  <section class="mt-3">
+    <div class="mb-1 flex items-baseline justify-between">
+      <span class="text-[10px] font-bold tracking-[0.16em] text-ink-400 uppercase">Your horses</span>
+      <span class="text-xs text-ink-400">
+        {hand.length}
+        {hand.length === 1 ? 'card' : 'cards'} · {game.you?.sips_drunk ?? 0} sips drunk
+      </span>
+    </div>
+    <Hand {hand} winner={g?.winner ?? null} />
+  </section>
+
+  <!-- Turn + Roll -->
+  <section class="mt-3 flex items-center gap-3">
+    <TurnTimer deadline={game.turnDeadline} highlight={game.isMyTurn} size={56} />
+    {#if game.isMyTurn}
+      <button
+        type="button"
+        class="btn btn-primary roll h-16 flex-1 text-xl"
+        disabled={rolling}
+        onclick={() => game.roll()}
+      >
+        {#if rolling}<span class="spinner"></span> Rolling…{:else}Roll the dice 🎲{/if}
+      </button>
+    {:else}
+      <div class="flex h-16 min-w-0 flex-1 items-center gap-3 rounded-2xl bg-white/[0.05] px-4" aria-live="polite">
+        {#if current}
+          <Avatar name={current.name} seat={current.seat} size={32} />
+          <span class="truncate text-ink-300"><b class="text-ink-100">{current.name}</b> is rolling…</span>
+        {:else}
+          <span class="text-ink-400">Waiting…</span>
+        {/if}
+      </div>
+    {/if}
+  </section>
+</main>
+
+<Sheet bind:open={showTable} title="Table">
+  <PlayerList
+    players={room.players}
+    youId={game.youId}
+    currentSeat={g?.turn_seat ?? null}
+    canKick={game.isHost}
+    showSips
+    onkick={(id) => game.kick(id)}
+  />
+
+  <div class="mt-5 flex items-center gap-4 rounded-3xl bg-white/[0.04] p-4">
+    <JoinQR url={inviteUrl(room.code)} size={96} class="p-2! rounded-2xl!" />
+    <div class="min-w-0 flex-1">
+      <div class="font-semibold">Friends running late?</div>
+      <p class="mt-0.5 text-sm text-ink-400">They can join mid-race with code <b class="text-ink-100">{room.code}</b>.</p>
+      <ShareButton url={inviteUrl(room.code)} code={room.code} class="btn btn-secondary mt-3 min-h-10 w-full text-sm" />
+    </div>
+  </div>
+
+  <button type="button" class="btn btn-danger mt-4 w-full" onclick={leave}>
+    <Icon name="leave" size={18} />
+    {confirmLeave ? 'Tap again to leave' : 'Leave game'}
+  </button>
+</Sheet>
+
+<Sheet bind:open={showRules} title="How to play">
+  <HowToPlay />
+</Sheet>
+
+<style>
+  .roll:not(:disabled) {
+    animation: glow-pulse 1.6s ease-in-out infinite;
+  }
+</style>

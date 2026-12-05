@@ -1,0 +1,4 @@
+# Dependencies allowed to run install scripts (pnpm blocks them by default).
+# esbuild (via Vite) uses postinstall to verify its native binary.
+allowBuilds:
+  esbuild: true

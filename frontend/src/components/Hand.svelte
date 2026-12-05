@@ -1,0 +1,82 @@
+<script lang="ts">
+  import { flip } from 'svelte/animate';
+  import { scale } from 'svelte/transition';
+  import { countCards, horseColor } from '../lib/rules';
+
+  let { hand, winner = null }: { hand: number[]; winner?: number | null } = $props();
+
+  const groups = $derived(countCards(hand));
+</script>
+
+{#if groups.length === 0}
+  <p class="py-2 text-center text-sm text-ink-400">
+    No cards left — you're just here for the vibes 🍹
+  </p>
+{:else}
+  <ul class="hand no-scrollbar flex gap-1.5 overflow-x-auto py-1" aria-label="Your cards">
+    {#each groups as g (g.horse)}
+      <li
+        class="card-chip"
+        class:winner={winner === g.horse}
+        style="--c:{horseColor(g.horse)}"
+        animate:flip={{ duration: 250 }}
+        out:scale={{ duration: 250, start: 0.6 }}
+        aria-label="{g.count} × horse {g.horse}"
+      >
+        <span class="num">{g.horse}</span>
+        {#if g.count > 1}
+          <span class="count">×{g.count}</span>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/if}
+
+<style>
+  .hand {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+    scrollbar-width: none;
+  }
+  .hand::-webkit-scrollbar {
+    display: none;
+  }
+  .card-chip {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 3.25rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(170deg, color-mix(in oklab, var(--c) 28%, var(--color-ink-800)), var(--color-ink-800));
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in oklab, var(--c) 55%, transparent),
+      inset 0 3px 0 0 var(--c);
+  }
+  .card-chip.winner {
+    box-shadow:
+      inset 0 0 0 2px var(--c),
+      0 0 20px -2px var(--c);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.125rem;
+    color: color-mix(in oklab, var(--c) 70%, white);
+  }
+  .count {
+    position: absolute;
+    right: -4px;
+    top: -6px;
+    min-width: 1.25rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--color-ink-950);
+    background: var(--c);
+    box-shadow: 0 0 0 2px var(--color-ink-900);
+  }
+</style>

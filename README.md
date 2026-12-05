@@ -18,18 +18,20 @@ People can join mid-game and are dealt in. If a player doesn't roll within 60 se
 | | |
 |---|---|
 | **Backend** | Python 3.13, FastAPI, Pydantic v2, managed with [uv](https://docs.astral.sh/uv/) |
-| **Frontend** | Svelte 5, Vite, TypeScript and Tailwind v4 (not started yet) |
-| **Transport** | A single WebSocket (`/ws`). There is no REST API. |
+| **Frontend** | Svelte 5, Vite, TypeScript and Tailwind v4, managed with [pnpm](https://pnpm.io/) |
+| **Transport** | A single WebSocket (`/ws`). There is no REST API, only a `/healthz` check. |
 
 ## Repo layout
 
 ```
 backend/   FastAPI server: game engine, WebSocket hub, tests
-frontend/  Svelte app (coming next)
+frontend/  Svelte app: screens, components, WebSocket client, mock server for demos
 docs/      Spec
 ```
 
 ## Getting started
+
+You need [uv](https://docs.astral.sh/uv/) for the backend, and Node.js with [pnpm](https://pnpm.io/) for the frontend. On NixOS, run the commands below inside `nix-shell -p uv python313 nodejs_22 pnpm`.
 
 ### Backend
 
@@ -44,15 +46,73 @@ More detail is in [backend/README.md](backend/README.md).
 
 ### Frontend
 
-Coming soon.
+With the backend running, start the frontend in a second terminal:
+
+```bash
+cd frontend
+pnpm install                              # install dependencies
+pnpm dev                                  # dev server on http://localhost:5173
+```
+
+The dev server forwards `/ws` and `/healthz` to the backend at `http://localhost:8000`, so the browser only talks to port 5173. It also listens on your local network, so phones on the same Wi-Fi can join at `http://<your-LAN-IP>:5173`. If your firewall blocks port 5173, open it first.
+
+To play without a backend, run `pnpm dev:mock`, or add `?transport=mock` to the URL. Demo mode fills the room with bots. Join code `LATE` drops you into a race that's already running, and any other code gives you a lobby whose bot host starts the game after a few seconds.
+
+Other commands:
+
+```bash
+pnpm test                                 # unit tests (vitest)
+pnpm check                                # type-check (svelte-check)
+pnpm lint                                 # eslint
+pnpm format                               # prettier
+pnpm build                                # production build into dist/
+```
+
+Optional environment variables, set in `frontend/.env.local`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `VITE_TRANSPORT` | `ws` | `ws` for the real backend, `mock` for demo mode |
+| `VITE_BACKEND_ORIGIN` | `http://localhost:8000` | Where the dev server forwards `/ws` and `/healthz` |
+| `VITE_WS_URL` | same-origin `/ws` | WebSocket URL for a backend hosted elsewhere |
+| `VITE_PUBLIC_ORIGIN` | current origin | Origin used in invite links and QR codes |
+
+## Frontend
+
+### Screens
+
+Home (host a game, or join with a code) → Lobby (QR code, room code and player list) → Game → Results. Invite links have the form `/r/ABCD` and go straight to a name prompt.
+
+### Look
+
+The app looks like a racecourse at night, in a flat style with no glows or drop shadows:
+
+- **Colours:** turf green, brass accents and white rails. Headings use Playfair Display; body text uses Inter.
+- **Track:**
+  - Each horse runs in its own lane, and every lane is the same length, with a checkered finish line at the top.
+  - Dots in each lane show how many more rolls that horse needs to win.
+  - Scratched lanes turn to dirt and show their sip penalty.
+  - A starting gate along the bottom outlines, in brass, the horses you hold cards for.
+- **Horses:** each one wears the standard racing saddle-cloth colour for its number, on the track, in your hand and on the results screen.
+- **Rolls:** horses wait for the dice animation to finish before they move.
+- **Pot:** shown on an amber tote board.
+
+### Source layout
+
+- `src/screens/`: one component per screen
+- `src/components/`: track, dice, hand, timer, QR code, sheets and toasts
+- `src/store/game.svelte.ts`: the game store, which applies server snapshots and events
+- `src/api/`: wire types and the decoder for server messages
+- `src/ws/`: the WebSocket transport, and the mock server used for demo mode
+- `src/lib/rules.ts`: game constants and saddle-cloth colours
 
 ## Status
 
 - [x] Spec
 - [x] Game engine and tests
 - [x] WebSocket rooms: create, join, resume, turn timer
-- [ ] Frontend: Home and a Lobby with a QR code
-- [ ] Game screen and animations
-- [ ] PWA polish and deploy
-
----
+- [x] Frontend: Home and a Lobby with a QR code
+- [x] Game screen, results and animations
+- [x] Racecourse visual design
+- [ ] PWA polish: the manifest and icon are in, but there's no service worker or offline support yet
+- [ ] Deploy

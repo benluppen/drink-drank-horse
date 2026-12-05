@@ -26,22 +26,32 @@ export const TURN_MS = 60_000;
 export const CODE_LENGTH = 4;
 export const NAME_MAX = 20;
 
-const HORSE_COLORS: Readonly<Record<number, string>> = {
-  2: '#ff5d5d',
-  3: '#ff8a3d',
-  4: '#ffc53d',
-  5: '#b5e550',
-  6: '#3ddc84',
-  7: '#22d3c5',
-  8: '#3fb6ff',
-  9: '#6c8cff',
-  10: '#a274ff',
-  11: '#e05cff',
-  12: '#ff5cae',
+/**
+ * Standard racing saddle-cloth colours: each horse wears the cloth for its
+ * number, with the matching number colour printed on it.
+ */
+const SADDLE_CLOTHS: Readonly<Record<number, { cloth: string; number: string }>> = {
+  2: { cloth: '#f4f1e8', number: '#111111' },
+  3: { cloth: '#1f5fd1', number: '#ffffff' },
+  4: { cloth: '#f2cf1d', number: '#111111' },
+  5: { cloth: '#1f9a4a', number: '#ffffff' },
+  6: { cloth: '#1a1a1a', number: '#f2cf1d' },
+  7: { cloth: '#f07a1a', number: '#111111' },
+  8: { cloth: '#f59ac0', number: '#111111' },
+  9: { cloth: '#25c2c2', number: '#111111' },
+  10: { cloth: '#7b3fb8', number: '#ffffff' },
+  11: { cloth: '#9a9a9a', number: '#c8102e' },
+  12: { cloth: '#a6e02a', number: '#111111' },
 };
 
+/** The horse's saddle-cloth colour. */
 export function horseColor(horse: number): string {
-  return HORSE_COLORS[horse] ?? '#9aa0c3';
+  return SADDLE_CLOTHS[horse]?.cloth ?? '#9a9a9a';
+}
+
+/** The colour of the number printed on the horse's saddle cloth. */
+export function horseNumberColor(horse: number): string {
+  return SADDLE_CLOTHS[horse]?.number ?? '#111111';
 }
 
 /** 1–4 if the horse is scratched (its penalty), otherwise null. */

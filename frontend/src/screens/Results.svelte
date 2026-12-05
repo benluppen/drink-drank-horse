@@ -3,7 +3,7 @@
   import { backOut } from 'svelte/easing';
   import Avatar from '../components/Avatar.svelte';
   import Icon from '../components/Icon.svelte';
-  import { horseColor } from '../lib/rules';
+  import { horseColor, horseNumberColor } from '../lib/rules';
   import { game } from '../store/game.svelte';
 
   const room = $derived(game.room!);
@@ -28,18 +28,23 @@
 
   <section class="pt-6 pb-8 text-center">
     {#if winner !== null}
-      <div
-        class="mx-auto grid size-28 place-items-center rounded-full font-display text-5xl font-extrabold text-ink-950"
-        style="background: radial-gradient(circle at 35% 30%, color-mix(in oklab, {horseColor(
-          winner,
-        )} 50%, white), {horseColor(winner)}); box-shadow: 0 0 0 6px var(--color-ink-950), 0 0 0 8px {horseColor(
-          winner,
-        )}, 0 20px 60px -10px {horseColor(winner)}"
-        in:scale={{ start: 0.4, duration: 600, easing: backOut }}
-      >
-        {winner}
+      <!-- Winner's rosette: brass ring around the horse's saddle cloth. -->
+      <div class="relative mx-auto size-32" in:scale={{ start: 0.4, duration: 600, easing: backOut }}>
+        <div
+          class="absolute inset-0 rounded-full"
+          style="background: repeating-conic-gradient(var(--color-beer-300) 0 10deg, var(--color-beer-500) 10deg 20deg); box-shadow: 0 20px 60px -10px var(--color-beer-400)"
+        ></div>
+        <div
+          class="cloth absolute inset-3 rounded-full! text-5xl"
+          style="--c:{horseColor(winner)};--n:{horseNumberColor(winner)}; box-shadow: 0 0 0 3px var(--color-ink-950)"
+        >
+          {winner}
+        </div>
       </div>
-      <h1 class="mt-7 font-display text-4xl font-extrabold tracking-tight" in:fly={{ y: 12, delay: 200 }}>
+      <p class="mt-6 text-xs font-semibold tracking-[0.3em] text-beer-400 uppercase" in:fly={{ y: 12, delay: 150 }}>
+        Official result
+      </p>
+      <h1 class="mt-1 font-display text-4xl font-black tracking-tight" in:fly={{ y: 12, delay: 200 }}>
         Horse {winner} wins! 🏆
       </h1>
     {:else}

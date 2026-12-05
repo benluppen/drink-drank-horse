@@ -33,17 +33,20 @@
 
 <main class="safe-x safe-top safe-bottom mx-auto flex min-h-dvh max-w-md flex-col">
   <header class="pt-6 pb-8 text-center min-[400px]:pt-10">
+    <!-- Racecourse sign: a brass-rimmed horseshoe crest over the meeting name. -->
     <div
-      class="mx-auto grid size-24 place-items-center rounded-[2rem] text-5xl shadow-[0_20px_60px_-15px_rgb(245_163_0/0.6)]"
-      style="background: linear-gradient(150deg, var(--color-beer-300), var(--color-beer-500)); animation: float 5s ease-in-out infinite"
+      class="mx-auto grid size-24 place-items-center rounded-full text-5xl"
+      style="background: radial-gradient(circle at 50% 35%, #1d5a32, var(--color-ink-900)); box-shadow: inset 0 0 0 3px var(--color-beer-400), inset 0 0 0 6px var(--color-ink-900), inset 0 0 0 7px rgb(220 181 87 / 0.5), 0 20px 50px -15px rgb(220 181 87 / 0.45)"
       aria-hidden="true"
     >
-      🐎
+      <span style="animation: float 5s ease-in-out infinite">🏇</span>
     </div>
-    <h1 class="mt-7 font-display text-[3.25rem] leading-[0.92] font-extrabold tracking-tight">
-      Drink Drank<br /><span class="text-beer-400">Horse</span>
+    <p class="mt-6 text-xs font-semibold tracking-[0.35em] text-beer-400 uppercase">Race day · Tonight</p>
+    <h1 class="mt-2 font-display text-[3.25rem] leading-[0.95] font-black tracking-tight">
+      Drink Drank<br /><span class="text-beer-300 italic">Horse</span>
     </h1>
-    <p class="mx-auto mt-4 max-w-xs text-balance text-ink-300">
+    <div class="checkered mx-auto mt-5 h-2.5 w-40 rounded-sm opacity-80" aria-hidden="true"></div>
+    <p class="mx-auto mt-5 max-w-xs text-balance text-ink-300">
       The horse race dice game — with drinks. Everyone plays from their own phone.
     </p>
   </header>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { HORSES, STEPS, horseColor } from '../lib/rules';
+  import { HORSES, STEPS, horseColor, horseNumberColor } from '../lib/rules';
 </script>
 
 <div class="space-y-4 text-sm leading-relaxed text-ink-200">
@@ -35,7 +35,7 @@
     <div class="flex gap-1">
       {#each HORSES as h (h)}
         <div class="flex flex-1 flex-col items-center rounded-lg bg-white/[0.04] py-1.5">
-          <span class="font-display text-xs font-bold" style="color:{horseColor(h)}">{h}</span>
+          <span class="cloth size-5 text-[11px]" style="--c:{horseColor(h)};--n:{horseNumberColor(h)}">{h}</span>
           <span class="text-[11px] text-ink-400 tabular-nums">{STEPS[h]}</span>
         </div>
       {/each}

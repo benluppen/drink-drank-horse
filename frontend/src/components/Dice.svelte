@@ -1,7 +1,19 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { Dice } from '../api/protocol';
 
-  let { dice, seq = 0, size = 44 }: { dice: Dice | null; seq?: number; size?: number } = $props();
+  let {
+    dice,
+    seq = 0,
+    size = 44,
+    onsettled,
+  }: {
+    dice: Dice | null;
+    seq?: number;
+    size?: number;
+    /** Called with the roll's `seq` once the dice show its final faces. */
+    onsettled?: (seq: number) => void;
+  } = $props();
 
   const PIPS: Record<number, number[]> = {
     1: [4],
@@ -29,6 +41,7 @@
     if (seenSeq === null || s === seenSeq || reduce) {
       seenSeq = s;
       faces = final;
+      untrack(() => onsettled?.(s));
       return;
     }
     seenSeq = s;
@@ -40,6 +53,7 @@
         clearInterval(iv);
         faces = final;
         rolling = false;
+        onsettled?.(s);
       }
     }, 65);
     return () => {

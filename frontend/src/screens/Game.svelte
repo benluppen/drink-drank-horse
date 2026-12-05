@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
   import Avatar from '../components/Avatar.svelte';
@@ -25,6 +26,18 @@
   const rolling = $derived(game.busy === 'roll');
 
   const pot = Tween.of(() => g?.pot ?? 0, { duration: 500, easing: cubicOut });
+
+  // The server sends a roll's events before the snapshot with the new board, so while the
+  // dice are still tumbling the track keeps showing the board from before the roll.
+  let settledSeq = $state<number | null>(null);
+  const diceRolling = $derived(game.lastRoll !== null && game.lastRoll.seq !== settledSeq);
+  type Board = { positions: Record<number, number>; scratches: number[]; winner: number | null };
+  let board = $state<Board | null>(null);
+  $effect(() => {
+    const next: Board | null = g ? { positions: g.positions, scratches: g.scratches, winner: g.winner } : null;
+    if (next && diceRolling && untrack(() => board)) return;
+    board = next;
+  });
 
   // "Ana rolled 7 · 7 moves" → headline + detail
   const captionHead = $derived(game.caption.split(' · ')[0] ?? '');
@@ -76,27 +89,32 @@
 
   <!-- Track -->
   <section class="min-h-0 flex-1 pt-3 pb-2">
-    {#if g}
+    {#if board}
       <Track
-        positions={g.positions}
-        scratches={g.scratches}
-        winner={g.winner}
+        positions={board.positions}
+        scratches={board.scratches}
+        winner={board.winner}
         {myCounts}
-        lastMoved={game.lastMoved}
+        lastMoved={diceRolling ? null : game.lastMoved}
       />
     {/if}
   </section>
 
   <!-- Pot + last roll -->
   <section class="card flex items-center gap-3 px-4 py-3">
-    <div class="flex w-14 shrink-0 flex-col items-center">
-      <span class="text-[10px] font-bold tracking-[0.16em] text-ink-400 uppercase">Pot</span>
-      <span class="font-display text-3xl leading-none font-extrabold text-beer-300 tabular-nums">
+    <!-- Tote board: amber digits on black, like the odds board by the rail. -->
+    <div class="tote flex w-16 shrink-0 flex-col items-center rounded-lg py-1.5">
+      <span class="text-[9px] font-bold tracking-[0.2em] text-beer-400/80 uppercase">Pot</span>
+      <span class="tote-digits text-3xl leading-none font-bold tabular-nums">
         {Math.round(pot.current)}
       </span>
     </div>
-    <div class="h-10 w-px bg-white/10"></div>
-    <Dice dice={game.lastRoll?.dice ?? g?.last_roll ?? null} seq={game.lastRoll?.seq ?? 0} size={40} />
+    <Dice
+      dice={game.lastRoll?.dice ?? g?.last_roll ?? null}
+      seq={game.lastRoll?.seq ?? 0}
+      size={40}
+      onsettled={(s) => (settledSeq = s)}
+    />
     <div class="min-w-0 flex-1 leading-tight">
       {#if game.caption}
         <div class="truncate font-semibold">{captionHead}</div>
@@ -177,6 +195,19 @@
 </Sheet>
 
 <style>
+  .tote {
+    background: #0a0a08;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      inset 0 2px 8px rgb(0 0 0 / 0.8);
+  }
+  .tote-digits {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color: #ffb13b;
+    text-shadow:
+      0 0 6px rgb(255 160 40 / 0.75),
+      0 0 14px rgb(255 120 20 / 0.35);
+  }
   .roll:not(:disabled) {
     animation: glow-pulse 1.6s ease-in-out infinite;
   }

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { flip } from 'svelte/animate';
   import { scale } from 'svelte/transition';
-  import { countCards, horseColor } from '../lib/rules';
+  import { countCards, horseColor, horseNumberColor } from '../lib/rules';
 
   let { hand, winner = null }: { hand: number[]; winner?: number | null } = $props();
 
@@ -18,7 +18,7 @@
       <li
         class="card-chip"
         class:winner={winner === g.horse}
-        style="--c:{horseColor(g.horse)}"
+        style="--c:{horseColor(g.horse)};--n:{horseNumberColor(g.horse)}"
         animate:flip={{ duration: 250 }}
         out:scale={{ duration: 250, start: 0.6 }}
         aria-label="{g.count} × horse {g.horse}"
@@ -47,22 +47,27 @@
     place-items: center;
     width: 2.5rem;
     height: 3.25rem;
-    border-radius: 0.75rem;
-    background: linear-gradient(170deg, color-mix(in oklab, var(--c) 28%, var(--color-ink-800)), var(--color-ink-800));
+    /* A saddle cloth: the horse's colour, its number, and a white trim band. */
+    border-radius: 0.35rem 0.35rem 0.75rem 0.75rem;
+    background:
+      linear-gradient(var(--color-rail), var(--color-rail)) 0 calc(100% - 7px) / 100% 2px no-repeat,
+      var(--c);
     box-shadow:
-      inset 0 0 0 1.5px color-mix(in oklab, var(--c) 55%, transparent),
-      inset 0 3px 0 0 var(--c);
+      inset 0 0 0 1px rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(247 245 238 / 0.4),
+      0 6px 12px -6px rgb(0 0 0 / 0.8);
   }
   .card-chip.winner {
     box-shadow:
-      inset 0 0 0 2px var(--c),
-      0 0 20px -2px var(--c);
+      0 0 0 2px var(--color-beer-300),
+      0 0 20px 0 var(--color-beer-400);
   }
   .num {
+    margin-top: -6px;
     font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.125rem;
-    color: color-mix(in oklab, var(--c) 70%, white);
+    font-weight: 900;
+    font-size: 1.25rem;
+    color: var(--n);
   }
   .count {
     position: absolute;
@@ -76,7 +81,7 @@
     line-height: 1.25rem;
     text-align: center;
     color: var(--color-ink-950);
-    background: var(--c);
+    background: var(--color-beer-300);
     box-shadow: 0 0 0 2px var(--color-ink-900);
   }
 </style>

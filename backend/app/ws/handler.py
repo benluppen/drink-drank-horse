@@ -44,18 +44,22 @@ class Hub:
         store: RoomStore,
         *,
         turn_timeout: float = rules.TURN_TIMEOUT_SECONDS,
+        reconnect_grace: float = rules.RECONNECT_GRACE_SECONDS,
         room_ttl: float = rules.ROOM_IDLE_TTL_SECONDS,
         rng: random.Random | None = None,
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.store = store
         self.turn_timeout = turn_timeout
+        self.reconnect_grace = reconnect_grace
         self.room_ttl = room_ttl
         self.rng = rng or secrets.SystemRandom()
         self.clock = clock
         self._connections: dict[str, dict[str, WebSocket]] = {}  # code -> player_id -> ws
         self._timers: dict[str, asyncio.Task[None]] = {}
         self._deadlines: dict[str, tuple[int, float]] = {}  # code -> (turn_number, deadline)
+        # (code, player_id) -> task that removes a disconnected player if they don't come back
+        self._departures: dict[tuple[str, str], asyncio.Task[None]] = {}
 
     # --- connection loop -----------------------------------------------------
 
@@ -170,6 +174,7 @@ class Hub:
     ) -> Session:
         code = record.room.code
         token = token or self.store.issue_token(record, pid)
+        self._cancel_departure(code, pid)
         self._connections.setdefault(code, {})[pid] = ws
         await self._send(ws, wire.JoinedMsg(code=code, player_id=pid, token=token))
         await self._broadcast(record, events)
@@ -229,6 +234,38 @@ class Hub:
                 record, engine.SetConnected(player_id=session.player_id, connected=False)
             )
             await self._broadcast(record, events)
+            self._schedule_departure(session.code, session.player_id)
+
+    # --- reconnect grace -----------------------------------------------------
+
+    def _schedule_departure(self, code: str, pid: str) -> None:
+        """Remove a disconnected player unless they resume within the grace period."""
+        self._cancel_departure(code, pid)
+        self._departures[(code, pid)] = asyncio.create_task(self._depart_after_grace(code, pid))
+
+    def _cancel_departure(self, code: str, pid: str) -> None:
+        task = self._departures.pop((code, pid), None)
+        if task is not None and task is not asyncio.current_task():
+            task.cancel()
+
+    async def _depart_after_grace(self, code: str, pid: str) -> None:
+        await asyncio.sleep(self.reconnect_grace)
+        if self._departures.get((code, pid)) is asyncio.current_task():
+            del self._departures[(code, pid)]
+        record = self.store.get(code)
+        if record is None:
+            return
+        async with record.lock:
+            if pid in self._connections.get(code, {}) or record.room.player(pid) is None:
+                return  # came back, or already left or kicked
+            try:
+                events = self._commit(record, engine.RemovePlayer(player_id=pid, by=pid))
+            except GameError:
+                return
+            self.store.revoke_token(record, pid)
+            await self._broadcast(record, events)
+            if not record.room.players:
+                self._drop_room(code)
 
     # --- state changes and fan-out -------------------------------------------
 
@@ -321,6 +358,8 @@ class Hub:
 
     def _drop_room(self, code: str) -> None:
         self._cancel_timer(code)
+        for key in [k for k in self._departures if k[0] == code]:
+            self._cancel_departure(*key)
         self._connections.pop(code, None)
         self.store.delete(code)
 

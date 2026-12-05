@@ -144,10 +144,28 @@ export function decodePlayer(v: unknown): Player | null {
     is_host: bool(v.is_host),
     connected: bool(v.connected, true),
     hand,
-    hand_count: numOrNull(v.hand_count ?? v.card_count) ?? (hand ? hand.length : null),
+    hand_count: numOrNull(v.hand_count ?? v.card_count ?? v.hand_size) ?? (hand ? hand.length : null),
     sips_drunk: num(v.sips_drunk),
     sips_to_give: num(v.sips_to_give),
   };
+}
+
+/** Overlay `patch` onto `base`, but only for fields present in the raw object. */
+function mergePresent(base: Player, patch: Player, raw: Obj): Player {
+  const out: Player = { ...base };
+  if ('name' in raw) out.name = patch.name;
+  if ('seat' in raw) out.seat = patch.seat;
+  if ('is_host' in raw) out.is_host = patch.is_host;
+  if ('connected' in raw) out.connected = patch.connected;
+  if ('sips_drunk' in raw) out.sips_drunk = patch.sips_drunk;
+  if ('sips_to_give' in raw) out.sips_to_give = patch.sips_to_give;
+  if (patch.hand) {
+    out.hand = patch.hand;
+    out.hand_count = patch.hand.length;
+  } else if ('hand_count' in raw || 'card_count' in raw) {
+    out.hand_count = patch.hand_count;
+  }
+  return out;
 }
 
 function decodeDeadline(v: Obj): number | null {
@@ -187,6 +205,12 @@ export function decodeRoom(v: unknown): Room | null {
     .filter((p): p is Player => p !== null)
     .sort((a, b) => a.seat - b.seat);
   const game = decodeGame(v.game);
+  // The backend identifies whose turn it is by player id, not seat.
+  if (game && game.turn_seat === null && isObj(v.game)) {
+    const turnId = playerRef(v.game.turn_player_id, v.game.turn_player);
+    const turnPlayer = turnId ? players.find((p) => p.id === turnId) : undefined;
+    if (turnPlayer) game.turn_seat = turnPlayer.seat;
+  }
   let phase = decodePhase(v.phase ?? (isObj(v.game) ? v.game.phase : undefined));
   // A game without a phase hint is clearly in progress.
   if (phase === 'lobby' && game && v.phase === undefined) phase = game.winner ? 'finished' : 'scratch';
@@ -227,7 +251,8 @@ export function decodeEvent(v: unknown): GameEvent | null {
         player_id: pid,
         sips: num(v.sips ?? v.amount ?? v.penalty),
         horse: numOrNull(v.horse),
-        reason: strOrNull(v.reason),
+        // The backend calls a card-holder's scratch penalty `scratched`.
+        reason: v.reason === 'scratched' ? 'scratched_cards' : strOrNull(v.reason),
       };
     case 'won': {
       const horse = numOrNull(v.horse ?? v.winner);
@@ -242,6 +267,9 @@ export function decodeEvent(v: unknown): GameEvent | null {
           .filter((s) => s.player_id);
       } else if (isObj(v.shares)) {
         shares = Object.entries(v.shares).map(([player_id, sips]) => ({ player_id, sips: num(sips) }));
+      } else if (pid && v.sips !== undefined) {
+        // The backend sends one `payout` event per winning player.
+        shares = [{ player_id: pid, sips: num(v.sips) }];
       }
       return { kind, shares };
     }
@@ -270,12 +298,15 @@ function decodeOne(m: unknown): ServerMessage[] {
       const room = decodeRoom(m.room ?? m.state);
       if (!room) return [];
       let you_id = playerRef(m.you, m.you_id, m.player_id);
-      // If `you` is a full player object it carries our hand — merge it in.
+      // `you` may be a full player or a partial view (the backend sends just
+      // `{player_id, hand}`). Merge only the fields it actually carries, so
+      // decodePlayer's defaults (is_host: false, name: 'Player'…) never
+      // overwrite the real values from the room's player list.
       const you = decodePlayer(m.you);
-      if (you) {
+      if (you && isObj(m.you)) {
         you_id = you.id;
         const i = room.players.findIndex((p) => p.id === you.id);
-        if (i >= 0) room.players[i] = { ...room.players[i], ...you, hand: you.hand ?? room.players[i].hand };
+        if (i >= 0) room.players[i] = mergePresent(room.players[i], you, m.you);
       }
       return [{ type: 'snapshot', room, you_id }];
     }

@@ -89,7 +89,7 @@ Client → server (a discriminated union on `type`):
 
 Server → client:
 - `snapshot {room, you}`: the full state for this player, sent after every change
-- `event {kind, …}`: drives animations. Kinds are `rolled`, `scratched`, `moved`, `penalty`, `won`, `payout`, `player_joined`, `player_left` and `turn_skipped`.
+- `event {event: {kind, …}}`: drives animations. Kinds are `player_joined`, `player_left`, `player_connection`, `host_changed`, `game_started`, `rolled`, `scratched`, `penalty`, `race_started`, `moved`, `won`, `payout` and `turn_skipped`.
 - `error {code, message}`
 
 Rules:

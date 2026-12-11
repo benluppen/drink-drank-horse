@@ -1,40 +1,73 @@
 <script lang="ts">
   import { flip } from 'svelte/animate';
   import { scale } from 'svelte/transition';
-  import { countCards, horseColor, horseNumberColor } from '../lib/rules';
+  import { horseColor, horseNumberColor } from '../lib/rules';
 
   let { hand, winner = null }: { hand: number[]; winner?: number | null } = $props();
 
-  const groups = $derived(countCards(hand));
+  /** One entry per card, sorted, keyed by horse + which copy it is so duplicates stay distinct. */
+  const cards = $derived.by(() => {
+    const seen: Record<number, number> = {};
+    return [...hand]
+      .sort((a, b) => a - b)
+      .map((horse) => {
+        const copy = seen[horse] ?? 0;
+        seen[horse] = copy + 1;
+        return { horse, key: `${horse}-${copy}` };
+      });
+  });
+
+  const BASE_W = 40; // px, the card's natural width
+  const GAP = 6; // px, matches gap-1.5
+  const EDGE = 2; // px of side padding so the winner ring isn't clipped
+
+  let scrollerWidth = $state(0);
+
+  /**
+   * When the hand fits, cards keep their natural width and sit centred.
+   * When it doesn't, cards are resized slightly so the row ends on half a card:
+   * the peeking card tells players they can swipe for more.
+   */
+  const cardWidth = $derived.by(() => {
+    const w = scrollerWidth - EDGE * 2;
+    if (w <= 0 || cards.length * (BASE_W + GAP) - GAP <= w) return BASE_W;
+    const full = Math.max(1, Math.round(w / (BASE_W + GAP) - 0.5));
+    return (w - full * GAP) / (full + 0.5);
+  });
 </script>
 
-{#if groups.length === 0}
+{#if cards.length === 0}
   <p class="py-2 text-center text-sm text-ink-400">
     No cards left — you're just here for the vibes
   </p>
 {:else}
-  <ul class="hand no-scrollbar flex gap-1.5 overflow-x-auto py-1" aria-label="Your cards">
-    {#each groups as g (g.horse)}
-      <li
-        class="card-chip"
-        class:winner={winner === g.horse}
-        style="--c:{horseColor(g.horse)};--n:{horseNumberColor(g.horse)}"
-        animate:flip={{ duration: 250 }}
-        out:scale={{ duration: 250, start: 0.6 }}
-        aria-label="{g.count} × horse {g.horse}"
-      >
-        <span class="num">{g.horse}</span>
-        {#if g.count > 1}
-          <span class="count">×{g.count}</span>
-        {/if}
-      </li>
-    {/each}
-  </ul>
+  <div
+    class="hand overflow-x-auto py-1"
+    style="padding-inline:{EDGE}px"
+    bind:clientWidth={scrollerWidth}
+  >
+    <ul class="mx-auto flex w-max gap-1.5" aria-label="Your cards" style="--w:{cardWidth}px">
+      {#each cards as c (c.key)}
+        <li
+          class="card-chip"
+          class:winner={winner === c.horse}
+          style="--c:{horseColor(c.horse)};--n:{horseNumberColor(c.horse)}"
+          animate:flip={{ duration: 250 }}
+          out:scale={{ duration: 250, start: 0.6 }}
+          aria-label="horse {c.horse}"
+        >
+          <span class="num">{c.horse}</span>
+        </li>
+      {/each}
+    </ul>
+  </div>
 {/if}
 
 <style>
   .hand {
-    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 2px;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
   .hand::-webkit-scrollbar {
@@ -45,8 +78,9 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 3.25rem;
+    scroll-snap-align: start;
+    width: var(--w);
+    height: calc(var(--w) * 1.3);
     /* A saddle cloth: the horse's colour, its number, and a white trim band. */
     border-radius: 0.35rem 0.35rem 0.75rem 0.75rem;
     background:
@@ -63,20 +97,5 @@
     font-weight: 900;
     font-size: 1.25rem;
     color: var(--n);
-  }
-  .count {
-    position: absolute;
-    right: -4px;
-    top: -6px;
-    min-width: 1.25rem;
-    padding: 0 0.25rem;
-    border-radius: 999px;
-    font-size: 0.6875rem;
-    font-weight: 800;
-    line-height: 1.25rem;
-    text-align: center;
-    color: var(--color-ink-950);
-    background: var(--color-beer-300);
-    box-shadow: 0 0 0 2px var(--color-ink-900);
   }
 </style>

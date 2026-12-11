@@ -67,7 +67,6 @@ class Moved(BaseModel):
 class Won(BaseModel):
     kind: Literal["won"] = "won"
     horse: int
-    pot: int
 
 
 class Payout(BaseModel):

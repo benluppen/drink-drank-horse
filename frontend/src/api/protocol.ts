@@ -30,7 +30,6 @@ export interface Player {
 export interface Game {
   scratches: number[];
   positions: Record<number, number>;
-  pot: number;
   turn_seat: number | null;
   last_roll: Dice | null;
   winner: number | null;

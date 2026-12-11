@@ -118,7 +118,6 @@ def test_scratch_charges_every_holder_per_card():
 
     assert room.game.scratches == [7]
     assert [p.sips_drunk for p in room.seated()] == [2, 1, 0]
-    assert room.game.pot == 3
     assert room.players[0].hand == [2]
     assert room.players[1].hand == []
     assert kinds(events) == ["rolled", "scratched", "penalty", "penalty"]
@@ -130,13 +129,11 @@ def test_rolling_already_scratched_horse_in_scratch_phase_charges_roller():
     room, _ = roll(room, "p0", 1, 1)  # scratch 2 (1st, 1 sip/card)
     room, _ = roll(room, "p1", 1, 2)  # scratch 3 (2nd, 2 sips/card)
     drunk_before = room.player("p0").sips_drunk
-    pot_before = room.game.pot
 
     room, events = roll(room, "p0", 2, 1)  # 3 again
 
     assert room.game.scratches == [2, 3]
     assert room.player("p0").sips_drunk == drunk_before + 2
-    assert room.game.pot == pot_before + 2
     assert kinds(events) == ["rolled", "penalty"]
 
 
@@ -170,13 +167,11 @@ def test_race_rolling_scratched_horse_charges_its_penalty():
     room = racing()
     room, _ = roll(room, "p0", 1, 3)  # 4 is the 3rd scratch
     assert room.player("p0").sips_drunk == 3
-    assert room.game.pot == 3
 
 
-def test_win_splits_pot_by_cards_rounding_up():
+def test_win_gives_one_sip_per_card_held():
     room = racing(3)
     room.game.positions[12] = rules.TRACK_LENGTHS[12] - 1
-    room.game.pot = 5
     room.players[0].hand = [12]
     room.players[1].hand = [12, 12]
     room.players[2].hand = [6]
@@ -186,7 +181,7 @@ def test_win_splits_pot_by_cards_rounding_up():
     assert room.phase == Phase.FINISHED
     assert room.game.winner == 12
     assert room.game.turn_seat is None
-    assert [p.sips_to_give for p in room.seated()] == [2, 4, 0]  # ceil(5/3), ceil(10/3)
+    assert [p.sips_to_give for p in room.seated()] == [1, 2, 0]
     assert kinds(events) == ["rolled", "moved", "won", "payout", "payout"]
 
 
@@ -216,11 +211,9 @@ def test_full_random_game_invariants(seed):
     winner = room.game.winner
     assert winner not in room.game.scratches
     assert room.game.positions[winner] == rules.TRACK_LENGTHS[winner]
-    # Every sip drunk went into the pot.
-    assert sum(p.sips_drunk for p in room.players) == room.game.pot
-    # Rounding up never hands out less than the pot.
-    if any(winner in p.hand for p in room.players):
-        assert sum(p.sips_to_give for p in room.players) >= room.game.pot
+    # Each player gives out one sip per card of the winner they hold.
+    for p in room.players:
+        assert p.sips_to_give == p.hand.count(winner)
 
 
 # --- mid-game join -----------------------------------------------------------
@@ -246,12 +239,11 @@ def test_late_joiner_shares_payout():
     room = racing(2)
     room, _ = apply(room, AddPlayer("late", "Late"), ScriptedRng())
     room.game.positions[12] = rules.TRACK_LENGTHS[12] - 1
-    room.game.pot = 4
     for p in room.players:
         p.hand = [12] if p.id in ("p1", "late") else []
     room, _ = roll(room, "p0", 6, 6)
-    assert room.player("late").sips_to_give == 2
-    assert room.player("p1").sips_to_give == 2
+    assert room.player("late").sips_to_give == 1
+    assert room.player("p1").sips_to_give == 1
 
 
 # --- turns, disconnects, hosts ----------------------------------------------

@@ -26,24 +26,24 @@ The deck has 44 cards, four of each number from 2 to 12. It's a standard deck wi
 1. **Lobby:** 2–12 players join by code or QR code. The host starts the game.
 2. **Deal:** the server deals every card.
 3. **Scratch:** players roll in seat order. The first four *distinct* sums rolled are scratched, in order, at penalties of **1, 2, 3 and 4 sips**.
-   - When a horse is scratched, each player drinks `penalty × number of cards they hold of that horse` and adds the same amount to the pot. Those cards are discarded.
-   - Rolling a sum that's already scratched: the roller drinks that horse's penalty, it's added to the pot, and play moves to the next player.
+   - When a horse is scratched, each player drinks `penalty × number of cards they hold of that horse`. Those cards are discarded.
+   - Rolling a sum that's already scratched: the roller drinks that horse's penalty, and play moves to the next player.
 4. **Race:** players roll in seat order.
    - A sum belonging to a live horse moves that horse forward one step.
-   - A sum belonging to a scratched horse: the roller drinks its penalty, and it's added to the pot.
+   - A sum belonging to a scratched horse: the roller drinks its penalty.
    - The first horse to reach its step count wins.
-5. **Payout:** players holding cards of the winning horse split the pot by card count and **give out** those sips to anyone. Shares are rounded up.
+5. **Payout:** each player holding cards of the winning horse **gives out** one sip per card they hold, to anyone. For example, if 9 wins and you hold two 9s, you give out 2 sips. There is no pot.
 6. **Finished:** the host can start a rematch with the same players, which reshuffles and goes back to step 2.
 
 ### Penalties
-Paying a penalty means drinking **now** *and* adding the same number of sips to the pot that the winners give out later.
+Penalties are drunk straight away. They don't affect how many sips the winners give out.
 
 ### Joining mid-game
 Anyone can join as a full player during the scratch or race phase.
 - They take the next seat at the end of the turn order.
 - They're dealt a hand the same size as the starting hands, `floor(44 / players at the start)` with a minimum of 1. The cards come from a fresh virtual 2–12 deck (four of each number) with the already-scratched horses removed, so a late joiner never inherits a penalty retroactively.
-- From then on their cards count like anyone else's. If one of their horses is scratched later they pay for it, and if they hold the winner they share the payout.
-- The payout split is always by card count among holders of the winning horse when the race ends, so stakes can grow during the game.
+- From then on their cards count like anyone else's. If one of their horses is scratched later they pay for it, and if they hold the winner they give out one sip per card like everyone else.
+- The payout is counted from the cards each player holds when the race ends.
 
 ### Turn timer
 If a player hasn't rolled within **60 seconds**, their turn is skipped (no roll, no penalty) and play moves to the next player. A disconnected player's turn is skipped straight away.
@@ -68,7 +68,7 @@ docs/      this spec
 
 - `Player { id, name, seat, is_host, connected, hand: list[int] (sent only to its owner), sips_drunk, sips_to_give }`
 - `Room { code (4 letters), players, phase: lobby|scratch|race|finished, game: Game|None, created_at, last_active }`
-- `Game { scratches: list[int] (ordered, max 4), positions: dict[int,int], pot: int, turn_seat: int, last_roll: (d1,d2)|None, winner: int|None, start_hand_size: int, log: list[Event] }`
+- `Game { scratches: list[int] (ordered, max 4), positions: dict[int,int], turn_seat: int, last_roll: (d1,d2)|None, winner: int|None, start_hand_size: int, log: list[Event] }`
 - **Player auth:** on create or join the server issues an opaque `player_token`, which the client keeps in `localStorage` so it can reconnect. The server stores only a hash of the token.
 
 ## 4. API: WebSocket only
@@ -106,7 +106,7 @@ Rules:
   - Opening `/r/ABCD` takes a player straight to a name prompt and then sends `join_room`.
 - **Game screen (portrait):**
   - The track sits on top as 11 vertical lanes (2–12). Each horse moves upward toward its finish line, and scratched lanes are greyed out with a 1–4 badge.
-  - The middle shows the pot counter and whose turn it is, with the 60-second countdown.
+  - The middle shows the last roll and whose turn it is, with the 60-second countdown.
   - The bottom shows the player's own hand (chips showing card numbers) and a large thumb-reach **Roll** button that is enabled only on their turn.
 - **Feedback:** a dice animation using Svelte transitions, `navigator.vibrate` when a player owes drinks, and "Kaitlin drinks 3 🍺" toasts.
 - **State:** a WebSocket client with auto-reconnect and backoff. The latest snapshot is held in a Svelte 5 rune-based store (`$state`).
@@ -142,7 +142,7 @@ scripts/gen_types.sh
 
 ## 7. Milestones
 
-1. **Engine and its tests:** dealing, the scratch rules, the race, payout rounding, mid-game join.
+1. **Engine and its tests:** dealing, the scratch rules, the race, payout, mid-game join.
 2. **Rooms over the WebSocket:** create, join and resume, the 60-second turn skip, host transfer.
 3. **Frontend Home and Lobby:** with the QR code, against a live backend.
 4. **Game screen:** track, dice, animations, results.
@@ -150,6 +150,6 @@ scripts/gen_types.sh
 
 ## 8. Testing
 
-- **Engine (`pytest`, seeded RNG):** scratch duplicates, a full race, odd pot splits, and a mid-game joiner who never receives a scratched horse.
+- **Engine (`pytest`, seeded RNG):** scratch duplicates, a full race, one sip per winning card, and a mid-game joiner who never receives a scratched horse.
 - **WebSocket integration:** FastAPI `TestClient` with two simulated players, covering create, join, resume and the timer skip.
 - **Manual:** a playthrough on two phones, or on two browser tabs at a mobile viewport.

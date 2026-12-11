@@ -306,7 +306,6 @@ def _roll(room: Room, player_id: str, rng: random.Random, events: list) -> None:
 def _charge(room: Room, player: Player, sips: int, horse: int, reason, events: list) -> None:
     assert room.game is not None
     player.sips_drunk += sips
-    room.game.pot += sips
     events.append(Penalty(player_id=player.id, horse=horse, sips=sips, reason=reason))
 
 
@@ -344,12 +343,11 @@ def _finish(room: Room, horse: int, events: list) -> None:
     game.winner = horse
     game.turn_seat = None
     room.phase = Phase.FINISHED
-    events.append(Won(horse=horse, pot=game.pot))
+    events.append(Won(horse=horse))
 
-    holders = [(p, p.hand.count(horse)) for p in room.seated()]
-    holders = [(p, cards) for p, cards in holders if cards]
-    total_cards = sum(cards for _, cards in holders)
-    for player, cards in holders:
-        share = -(-game.pot * cards // total_cards)  # ceiling division
-        player.sips_to_give += share
-        events.append(Payout(player_id=player.id, cards=cards, sips=share))
+    # Everyone holding the winner gives out one sip per card of it they hold.
+    for player in room.seated():
+        cards = player.hand.count(horse)
+        if cards:
+            player.sips_to_give += cards
+            events.append(Payout(player_id=player.id, cards=cards, sips=cards))

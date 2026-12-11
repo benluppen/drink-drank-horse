@@ -62,7 +62,7 @@
       <h1 class="font-display text-4xl font-extrabold tracking-tight">Game over</h1>
     {/if}
     <p class="mt-2 text-ink-300" in:fly={{ y: 12, delay: 300 }}>
-      The pot was <b class="text-beer-300">{g?.pot ?? 0} sips</b>
+      Every horse {winner} card hands out <b class="text-beer-300">1 sip</b>
     </p>
   </section>
 
@@ -80,10 +80,10 @@
   {/if}
 
   <section class="card p-4">
-    <h2 class="mb-2 px-1 font-display text-lg font-bold">Hand out the pot</h2>
+    <h2 class="mb-2 px-1 font-display text-lg font-bold">Hand out drinks</h2>
     {#if givers.length === 0}
       <p class="px-1 pb-1 text-sm text-ink-400">
-        Nobody backed horse {winner}. The pot evaporates.
+        Nobody held horse {winner}, so there are no drinks to hand out.
       </p>
     {:else}
       <ul class="space-y-1">

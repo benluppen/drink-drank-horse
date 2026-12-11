@@ -12,20 +12,20 @@
       <span class="step">2</span>
       <span>
         <b class="text-ink-100">Scratch.</b> Take turns rolling two dice. The first four different totals are scratched at
-        <b class="text-beer-300">1, 2, 3 and 4 sips</b>. Holding a scratched horse? Drink the penalty for each card — and it goes in the pot.
+        <b class="text-beer-300">1, 2, 3 and 4 sips</b>. Holding a scratched horse? Drink the penalty for each card.
       </span>
     </li>
     <li class="flex gap-3">
       <span class="step">3</span>
       <span>
-        <b class="text-ink-100">Race.</b> Each roll moves that horse one step. Roll a scratched horse and you drink its penalty (into the pot again).
+        <b class="text-ink-100">Race.</b> Each roll moves that horse one step. Roll a scratched horse and you drink its penalty.
       </span>
     </li>
     <li class="flex gap-3">
       <span class="step">4</span>
       <span>
-        <b class="text-ink-100">Payout.</b> First horse to the finish wins. Whoever holds its cards splits the pot and
-        <b class="text-mint-300">hands out</b> those sips.
+        <b class="text-ink-100">Payout.</b> First horse to the finish wins. Everyone holding its cards
+        <b class="text-mint-300">hands out</b> one sip for each card they hold.
       </span>
     </li>
   </ol>

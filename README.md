@@ -9,7 +9,7 @@ The full design is in [docs/SPEC.md](docs/SPEC.md).
 1. **Deal:** horses 2–12 race on a board, and each player is dealt cards from a 44-card deck (four of each number).
 2. **Scratch:** players take turns rolling two dice. The first four different sums rolled are scratched, at penalties of 1, 2, 3 and 4 sips. Every card you hold of a scratched horse costs you its penalty.
 3. **Race:** each roll moves the horse with that number one step forward. Rolling a scratched horse makes you pay its penalty.
-4. **Payout:** every sip anyone drinks also goes into the pot. When a horse crosses the finish line, the players holding its cards split the pot and hand those sips out.
+4. **Payout:** when a horse crosses the finish line, everyone holding its cards hands out one sip per card. Hold two 9s when 9 wins? Hand out 2 sips.
 
 People can join mid-game and are dealt in. If a player doesn't roll within 60 seconds, their turn is skipped.
 
@@ -95,7 +95,6 @@ The app looks like a racecourse at night, in a flat style with no glows or drop 
   - A starting gate along the bottom outlines, in brass, the horses you hold cards for.
 - **Horses:** each one wears the standard racing saddle-cloth colour for its number, on the track, in your hand and on the results screen.
 - **Rolls:** horses wait for the dice animation to finish before they move.
-- **Pot:** shown on an amber tote board.
 
 ### Source layout
 

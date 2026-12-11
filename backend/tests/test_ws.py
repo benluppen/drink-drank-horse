@@ -117,8 +117,10 @@ def test_full_game_flow(client):
 
         assert snap["room"]["phase"] == "finished"
         assert game["winner"] is not None
-        total_drunk = sum(p["sips_drunk"] for p in snap["room"]["players"])
-        assert total_drunk == game["pot"]
+        assert "pot" not in game
+        # The player whose snapshot this is gives out one sip per winning card they hold.
+        me = next(p for p in snap["room"]["players"] if p["id"] == snap["you"]["player_id"])
+        assert me["sips_to_give"] == snap["you"]["hand"].count(game["winner"])
 
 
 def test_resume_after_disconnect(client):

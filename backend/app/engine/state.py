@@ -26,7 +26,6 @@ class Player(BaseModel):
 class Game(BaseModel):
     scratches: list[int] = Field(default_factory=list)
     positions: dict[int, int]
-    pot: int = 0
     turn_seat: int | None = None
     # Increments every time the turn moves; lets the turn timer detect stale skips.
     turn_number: int = 0

@@ -80,7 +80,6 @@ class PlayerView(BaseModel):
 class GameView(BaseModel):
     scratches: list[int]
     positions: dict[int, int]
-    pot: int
     turn_player_id: str | None
     turn_number: int
     turn_deadline: float | None  # unix seconds; compare with SnapshotMsg.server_time
@@ -146,7 +145,6 @@ def build_snapshot(
         game_view = GameView(
             scratches=list(g.scratches),
             positions=dict(g.positions),
-            pot=g.pot,
             turn_player_id=turn_player.id if turn_player else None,
             turn_number=g.turn_number,
             turn_deadline=turn_deadline,

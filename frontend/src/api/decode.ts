@@ -186,7 +186,6 @@ export function decodeGame(v: unknown): Game | null {
   return {
     scratches: numArray(v.scratches).slice(0, 4),
     positions: decodePositions(v.positions),
-    pot: num(v.pot),
     turn_seat: numOrNull(v.turn_seat),
     last_roll: decodeDice(v.last_roll),
     winner: numOrNull(v.winner),

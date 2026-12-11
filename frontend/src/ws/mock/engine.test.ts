@@ -43,12 +43,12 @@ describe('mock engine', () => {
       expect(p.sips_drunk).toBe(held[i] * 1);
       expect(p.hand).not.toContain(7);
     });
-    expect(room.game?.pot).toBe(4); // four 7s, penalty 1
 
     // Rolling an already-scratched sum: roller drinks its penalty, no new scratch.
+    const before = room.players[1].sips_drunk;
     E.applyRoll(room, 'p1', dice(7));
     expect(room.game?.scratches).toEqual([7]);
-    expect(room.game?.pot).toBe(5);
+    expect(room.players[1].sips_drunk).toBe(before + 1);
 
     E.applyRoll(room, 'p0', dice(2));
     E.applyRoll(room, 'p1', dice(12));
@@ -74,16 +74,22 @@ describe('mock engine', () => {
     const g = room.game!;
     expect(g.winner).not.toBeNull();
     expect(g.positions[g.winner!]).toBe(STEPS[g.winner!]);
-    const given = room.players.reduce((s, p) => s + p.sips_to_give, 0);
-    expect(given).toBeGreaterThanOrEqual(g.pot); // shares round up
+    for (const p of room.players) {
+      expect(p.sips_to_give).toBe(p.hand.filter((c) => c === g.winner).length);
+    }
   });
 
-  it('rounds payout shares up', () => {
-    expect(E.payoutShares(10, [{ id: 'a', count: 1 }, { id: 'b', count: 2 }])).toEqual([
-      { player_id: 'a', sips: 4 },
-      { player_id: 'b', sips: 7 },
+  it('pays out one sip per winning card held', () => {
+    expect(
+      E.payoutShares([
+        { id: 'a', count: 1 },
+        { id: 'b', count: 2 },
+        { id: 'c', count: 0 },
+      ]),
+    ).toEqual([
+      { player_id: 'a', sips: 1 },
+      { player_id: 'b', sips: 2 },
     ]);
-    expect(E.payoutShares(0, [{ id: 'a', count: 1 }])).toEqual([]);
   });
 
   it('deals a late joiner a full hand with no scratched horses', () => {

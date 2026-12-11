@@ -11,7 +11,6 @@ const room = {
   game: {
     scratches: [5, 9, 2, 11],
     positions: { '7': 3, '8': 1 },
-    pot: 12,
     turn_seat: 1,
     last_roll: [3, 4],
     winner: null,
@@ -64,7 +63,6 @@ describe('decodeServerMessages', () => {
         game: {
           scratches: [7],
           positions: { '2': 0, '7': 0 },
-          pot: 4,
           turn_player_id: 'g1',
           turn_number: 2,
           turn_deadline: 1764878460.5,

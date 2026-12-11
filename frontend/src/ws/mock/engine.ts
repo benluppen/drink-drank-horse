@@ -30,7 +30,6 @@ export interface EnginePlayer {
 export interface EngineGame {
   scratches: number[];
   positions: Record<number, number>;
-  pot: number;
   turn_seat: number;
   last_roll: [number, number] | null;
   winner: number | null;
@@ -84,14 +83,11 @@ export function rollDice(rng: Rng): [number, number] {
   return [d(), d()];
 }
 
-/** Winners split the pot by card count, each share rounded up. */
+/** Everyone holding the winner gives out one sip per card of it they hold. */
 export function payoutShares(
-  pot: number,
   holders: ReadonlyArray<{ id: string; count: number }>,
 ): Array<{ player_id: string; sips: number }> {
-  const total = holders.reduce((s, h) => s + h.count, 0);
-  if (total === 0 || pot === 0) return [];
-  return holders.map((h) => ({ player_id: h.id, sips: Math.ceil((pot * h.count) / total) }));
+  return holders.filter((h) => h.count > 0).map((h) => ({ player_id: h.id, sips: h.count }));
 }
 
 const bySeat = (room: EngineRoom) => [...room.players].sort((a, b) => a.seat - b.seat);
@@ -204,7 +200,6 @@ export function startGame(room: EngineRoom, rng: Rng): GameEvent[] {
   room.game = {
     scratches: [],
     positions: Object.fromEntries(HORSES.map((h) => [h, 0])),
-    pot: 0,
     turn_seat: order[0].seat,
     last_roll: null,
     winner: null,
@@ -235,7 +230,6 @@ export function applyRoll(room: EngineRoom, playerId: string, dice: [number, num
   const events: GameEvent[] = [{ kind: 'rolled', player_id: roller.id, dice, sum }];
   const drink = (p: EnginePlayer, sips: number, reason: string) => {
     p.sips_drunk += sips;
-    g.pot += sips;
     events.push({ kind: 'penalty', player_id: p.id, sips, horse: sum, reason });
   };
 
@@ -265,7 +259,7 @@ export function applyRoll(room: EngineRoom, playerId: string, dice: [number, num
       const holders = room.players
         .map((p) => ({ id: p.id, count: p.hand.filter((c) => c === sum).length }))
         .filter((h) => h.count > 0);
-      const shares = payoutShares(g.pot, holders);
+      const shares = payoutShares(holders);
       for (const s of shares) {
         const p = room.players.find((x) => x.id === s.player_id);
         if (p) p.sips_to_give += s.sips;

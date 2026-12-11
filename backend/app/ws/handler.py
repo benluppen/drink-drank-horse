@@ -10,6 +10,7 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 
+import anyio
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ValidationError
 
@@ -80,7 +81,10 @@ class Hub:
             pass
         finally:
             if session is not None:
-                await self._handle_disconnect(ws, session)
+                # The connection task may already be cancelled (server shutdown, test client
+                # teardown); shield so the cleanup isn't cut off at its first await.
+                with anyio.CancelScope(shield=True):
+                    await self._handle_disconnect(ws, session)
 
     @staticmethod
     def _parse(text: str) -> BaseModel | None:
@@ -233,8 +237,9 @@ class Hub:
             events = self._commit(
                 record, engine.SetConnected(player_id=session.player_id, connected=False)
             )
-            await self._broadcast(record, events)
+            # Schedule before the first await so the departure can't be skipped.
             self._schedule_departure(session.code, session.player_id)
+            await self._broadcast(record, events)
 
     # --- reconnect grace -----------------------------------------------------
 
